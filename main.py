@@ -23,7 +23,7 @@ import edge_tts
 # ID mặc định của Sheet "Làm video ảnh 1" (dùng khi bấm Run workflow trực tiếp trên GitHub)
 DEFAULT_SHEET_ID = (
     os.environ.get("SHEET_ID", "").strip()
-    or "1EA0gsJYFutOI-UXgEdIhvwx90qdB1qGIuq6ukUEXqXA"
+    or "1Ryj1F_XODIBCqzStAEElSp4VBH0NWPC6NhOZx-g5MVE"
 )
 DEFAULT_DRIVE_OUTPUT_FOLDER_ID = os.environ.get("DRIVE_OUTPUT_FOLDER_ID", "").strip()
 TEN_THU_MUC_GOC = "Video đầu ra"
