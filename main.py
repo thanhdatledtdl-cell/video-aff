@@ -119,6 +119,7 @@ gc = drive_upload = spreadsheet = None
 SHEET_ID = DEFAULT_SHEET_ID
 DRIVE_OUTPUT_FOLDER_ID = DEFAULT_DRIVE_OUTPUT_FOLDER_ID
 MAX_ANH = MAX_ANH_MAC_DINH
+XAO_ANH = True  # True = mỗi video tự xáo trộn thứ tự ảnh; False = giữ đúng thứ tự link
 
 
 def lay_client_payload():
@@ -136,7 +137,7 @@ def lay_client_payload():
 
 
 def doc_cau_hinh_sheet():
-    global DRIVE_OUTPUT_FOLDER_ID, MAX_ANH
+    global DRIVE_OUTPUT_FOLDER_ID, MAX_ANH, XAO_ANH
     try:
         ws = spreadsheet.worksheet("CONFIG")
         vals = ws.get_all_values()
@@ -151,7 +152,9 @@ def doc_cau_hinh_sheet():
                 MAX_ANH = max(1, min(10, int(float(cfg["MAX_ANH"]))))
             except ValueError:
                 MAX_ANH = MAX_ANH_MAC_DINH
-        print(f"[CONFIG] Đã đọc cấu hình | FOLDER_ID={DRIVE_OUTPUT_FOLDER_ID or '(tự tạo)'} | MAX_ANH={MAX_ANH}", flush=True)
+        if cfg.get("XAO_ANH"):
+            XAO_ANH = cfg["XAO_ANH"].strip().lower() not in ("0", "false", "off", "no", "không", "khong")
+        print(f"[CONFIG] Đã đọc cấu hình | FOLDER_ID={DRIVE_OUTPUT_FOLDER_ID or '(tự tạo)'} | MAX_ANH={MAX_ANH} | XAO_ANH={XAO_ANH}", flush=True)
     except gspread.WorksheetNotFound:
         print("[CONFIG] Không có tab CONFIG, dùng cấu hình mặc định.", flush=True)
 
@@ -603,6 +606,22 @@ def bieu_thuc_chuyen_dong(kieu, so_khung):
     return f"{z_max}", cx, f"(ih-ih/zoom)*(1-on/{n})"  # duoi_tren
 
 
+def tao_thu_tu_anh(n, m):
+    """Trả về danh sách m chỉ số ảnh.
+    XAO_ANH=True: mỗi vòng xáo trộn lại, không để 2 cảnh liền nhau trùng ảnh.
+    XAO_ANH=False: giữ đúng thứ tự 0,1,2,...,n-1 rồi lặp lại."""
+    if not XAO_ANH or n <= 1:
+        return [k % n for k in range(m)]
+    seq = []
+    while len(seq) < m:
+        vong = list(range(n))
+        random.shuffle(vong)
+        if seq and vong[0] == seq[-1]:
+            vong[0], vong[-1] = vong[-1], vong[0]
+        seq.extend(vong)
+    return seq[:m]
+
+
 def ghep_anh_vua_khung(raw_path, out_png, W, H):
     """Giữ NGUYÊN toàn bộ ảnh (không cắt), phần thừa được lấp bằng nền mờ chính ảnh đó."""
     w8, h8 = max(2, W // 8), max(2, H // 8)
@@ -648,8 +667,9 @@ def chuan_bi_video_nen_tu_anh(links, audio_duration, tag, P):
 
         # 3) Mỗi cảnh = 1 ảnh + 1 kiểu chuyển động (phóng to/thu nhỏ/lướt trái-phải-trên-dưới)
         clips, truoc = [], None
+        thu_tu = tao_thu_tu_anh(n, m)  # thứ tự ảnh của video này (xáo trộn nếu XAO_ANH)
         for k in range(m):
-            comp = comps[k % n]
+            comp = comps[thu_tu[k]]
             kieu = random.choice([x for x in KIEU_CHUYEN_DONG if x != truoc])
             truoc = kieu
             z, x, y = bieu_thuc_chuyen_dong(kieu, so_khung)
@@ -688,6 +708,7 @@ def chuan_bi_video_nen_tu_anh(links, audio_duration, tag, P):
         for s in seq:
             dem[s] = dem.get(s, 0) + 1
         print(f"[HIEU UNG] {m} cảnh x {d:.1f}s, chuyển cảnh {t}s, kiểu dùng: {dem}", flush=True)
+        print(f"[ANH] Thứ tự ảnh (xáo={XAO_ANH}): {[x + 1 for x in thu_tu]}", flush=True)
         return out
     finally:
         for p in file_tam:
