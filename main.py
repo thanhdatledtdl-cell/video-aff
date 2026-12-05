@@ -44,8 +44,8 @@ EDGE_HONG = False
 GIAN_CACH_TTS_GIAY = 2
 
 LOGO_PATH = "logo.png"
-TEXT_LIEN_HE = "Thành Đạt Led - 0986474671 -  0867933396"
-TEXT_SDT = "0986474671 -  0867933396"
+TEXT_LIEN_HE = "Thành Đạt Electric - 0919931213 "
+TEXT_SDT = "0919931213"
 MAU_CHU = "#FF8A00"
 THOI_GIAN_HIEN_TOI_THIEU_GIAY = 1.8
 FONT_BOLD = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
@@ -102,7 +102,7 @@ PROFILES = {
         khung_mo=True,
         # Khung ảnh vuông 1:1 (hiển thị 720x720 giữa video dọc), ảnh được giữ nguyên không cắt
         nen_w=1080, nen_h=1080,
-        ten_text="Thành Đạt LED", lien_he_text=TEXT_SDT,
+        ten_text="Thành Đạt", lien_he_text=TEXT_SDT,
         mau_ten="white", mau_sdt="#FFD500",
         # Phụ đề nằm dưới khung ảnh, không che sản phẩm
         sub_size=36, sub_margin_v=110, sub_margin_lr=40,
