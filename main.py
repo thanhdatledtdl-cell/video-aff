@@ -102,7 +102,7 @@ PROFILES = {
         khung_mo=True,
         # Khung ảnh vuông 1:1 (hiển thị 720x720 giữa video dọc), ảnh được giữ nguyên không cắt
         nen_w=1080, nen_h=1080,
-        ten_text="Thành Đạt", lien_he_text=TEXT_SDT,
+        ten_text="Thành Đạt Electric ", lien_he_text=TEXT_SDT,
         mau_ten="white", mau_sdt="#FFD500",
         # Phụ đề nằm dưới khung ảnh, không che sản phẩm
         sub_size=36, sub_margin_v=110, sub_margin_lr=40,
